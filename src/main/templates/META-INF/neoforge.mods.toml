@@ -91,3 +91,11 @@ GuikiPatchesPixelmon development baseline.
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+# This sidemod targets exactly the local Pixelmon baseline.
+[[dependencies.${mod_id}]]
+    modId="pixelmon"
+    type="required"
+    versionRange="[${pixelmon_version}]"
+    ordering="AFTER"
+    side="BOTH"

@@ -116,6 +116,9 @@ configurations {
 }
 
 dependencies {
+    // Local Pixelmon dependency for compilation and development runs; not bundled in our JAR.
+    implementation files("libs/Pixelmon-1.21.1-${pixelmon_version}-universal.jar")
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
@@ -146,6 +149,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
             neo_version            : neo_version,
+            pixelmon_version       : pixelmon_version,
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
