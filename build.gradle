@@ -83,6 +83,11 @@ neoForge {
 
         // applies to all the run configs above
         configureEach {
+            // Use the shared Gradle debugger launch instead of generating machine-specific VS Code paths.
+            if (System.getenv('VSCODE_PID') != null) {
+                disableIdeRun()
+            }
+
             // Recommended logging data for a userdev environment
             // The markers can be added/remove as needed separated by commas.
             // "SCAN": For mods scan.

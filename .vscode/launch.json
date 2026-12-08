@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "request": "attach",
+      "name": "Minecraft Client",
+      "hostName": "127.0.0.1",
+      "port": 5005,
+      "timeout": 60000,
+      "preLaunchTask": "Start Minecraft client for debugging",
+      "sourcePaths": [
+        "${workspaceFolder}/src/main/java"
+      ],
+      "presentation": {
+        "group": "GuikiPatchesPixelmon",
+        "order": -1
+      }
+    }
+  ]
+}

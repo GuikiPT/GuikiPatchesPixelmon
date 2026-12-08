@@ -1,0 +1,57 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Prepare Minecraft client",
+      "type": "shell",
+      "command": "./gradlew",
+      "args": [
+        "classes",
+        "prepareClientRun",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "windows": {
+        "command": ".\\gradlew.bat"
+      }
+    },
+    {
+      "label": "Start Minecraft client for debugging",
+      "type": "shell",
+      "command": "./gradlew",
+      "args": [
+        "runClient",
+        "--debug-jvm",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "minecraft-debug",
+        "pattern": {
+          "regexp": "^(.*):(\\d+): (.*)$",
+          "file": 1,
+          "line": 2,
+          "message": 3
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^> Task :runClient$",
+          "endsPattern": "^Listening for transport dt_socket at address: 5005$"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "windows": {
+        "command": ".\\gradlew.bat"
+      }
+    }
+  ]
+}
