@@ -1,3 +1,10 @@
+NeoForge MDK template notice
+===========================
+
+GuikiPatchesPixelmon uses the NeoForge MDK template. The original MIT notice
+below applies to those template files and is preserved with the project.
+For the sidemod's original code, see LICENSE.txt.
+
 MIT License
 
 Copyright (c) 2023 NeoForged project

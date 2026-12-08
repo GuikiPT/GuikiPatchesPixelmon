@@ -46,7 +46,7 @@ authors="${mod_authors}"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-GuikiPatchesPixelmon development baseline.
+Temporary server-side fixes for Pixelmon, starting with the raid evolution bug.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

@@ -193,6 +193,11 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
 
+// Ship the project licence and the original NeoForge template notice with the mod.
+tasks.named('jar', Jar).configure {
+    from('LICENSE.txt', 'TEMPLATE_LICENSE.txt')
+}
+
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
 idea {
     module {
