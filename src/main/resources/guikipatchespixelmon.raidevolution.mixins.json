@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "pt.guikipt.guikipatchespixelmon.fixes.raidevolution.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "RaidDataMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
