@@ -21,5 +21,18 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Download Pixelmon 9.4.3
+        env:
+          PIXELMON_URL: https://cdn.modrinth.com/data/59ZceYlU/versions/GZ62rW3v/Pixelmon-1.21.1-9.4.3-universal.jar
+          PIXELMON_SHA512: 0baf63738fc5585eb148edcd1df22cd3b664ec27e3c2b0a2d88d7c15cdf6982f840dac02b206d0f077897bb23a3d914147965e9b29e140c31f72078cf104f23c
+        run: |
+          set -euo pipefail
+          # Keep the pinned download aligned with the project's dependency.
+          grep -qx 'minecraft_version=1.21.1' gradle.properties
+          grep -qx 'pixelmon_version=9.4.3' gradle.properties
+          mkdir -p libs
+          curl --fail --location --retry 3 --output libs/Pixelmon-1.21.1-9.4.3-universal.jar "$PIXELMON_URL"
+          printf '%s  %s\n' "$PIXELMON_SHA512" 'libs/Pixelmon-1.21.1-9.4.3-universal.jar' | sha512sum --check --strict
+
       - name: Build with Gradle
         run: ./gradlew build
