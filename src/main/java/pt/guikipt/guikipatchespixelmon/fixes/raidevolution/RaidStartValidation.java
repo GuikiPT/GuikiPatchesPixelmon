@@ -19,17 +19,27 @@ public final class RaidStartValidation {
                 return false;
             }
 
-            boolean evolving = party.findOne(pokemon ->
-                    pokemon.getPixelmonEntity()
-                            .map(entity -> entity.isEvolving())
-                            .orElse(false)
-            ) != null;
-
-            if (evolving) {
+            if (hasEvolvingPokemon(party)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    public static boolean hasEvolvingPokemon(PartyStorage party) {
+        return party.findOne(pokemon ->
+                pokemon.getPixelmonEntity()
+                        .map(entity -> entity.isEvolving())
+                        .orElse(false)
+        ) != null;
+    }
+
+    public static void notifyPartyNotReady(RaidData raid) {
+        for (RaidData.RaidPlayer participant : raid.getPlayers()) {
+            if (participant.isPlayer() && participant.playerEntity != null) {
+                RefusalMessages.send(participant.playerEntity, "The raid cannot start while a Pokémon is evolving.");
+            }
+        }
     }
 }
