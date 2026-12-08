@@ -1,0 +1,39 @@
+// Run with ./gradlew decompilePixelmon (Windows: .\gradlew.bat decompilePixelmon).
+// Requires the original Pixelmon JAR in libs/, or -PpixelmonJar=/path/to/Pixelmon.jar.
+// Generated sources are for local inspection and are never part of the mod build.
+
+repositories {
+    mavenCentral {
+        content { includeGroup 'org.vineflower' }
+    }
+}
+
+def decompiler = configurations.create('pixelmonDecompiler') {
+    canBeConsumed = false
+    canBeResolved = true
+    transitive = false
+}
+
+dependencies.add(decompiler.name, 'org.vineflower:vineflower:1.12.0')
+
+def pixelmonJar = layout.projectDirectory.file(
+        providers.gradleProperty('pixelmonJar').getOrElse(
+                "libs/Pixelmon-${minecraft_version}-${pixelmon_version}-universal.jar"))
+def outputDirectory = layout.projectDirectory.dir("decompiled/pixelmon-${pixelmon_version}")
+
+tasks.register('decompilePixelmon', JavaExec) {
+    group = 'mod development'
+    description = 'Decompiles the local Pixelmon JAR into the Git-ignored decompiled folder.'
+
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    classpath = decompiler
+    mainClass = 'org.jetbrains.java.decompiler.main.decompiler.ConsoleDecompiler'
+    maxHeapSize = '4G'
+
+    inputs.file(pixelmonJar).withPropertyName('pixelmonJar')
+    outputs.dir(outputDirectory)
+    args '--folder', '--skip-extra-files=1', '--thread-count=4', '--log-level=WARN',
+            pixelmonJar.asFile.absolutePath, outputDirectory.asFile.absolutePath
+}

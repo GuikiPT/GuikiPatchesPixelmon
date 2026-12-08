@@ -43,3 +43,6 @@ repo/
 
 # Local mod dependencies (do not redistribute)
 /libs/*.jar
+
+# Decompiled third-party sources (local inspection only)
+/decompiled/
