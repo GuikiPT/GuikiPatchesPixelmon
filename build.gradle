@@ -195,6 +195,7 @@ tasks.withType(JavaCompile).configureEach {
 
 // Ship the project licence and the original NeoForge template notice with the mod.
 tasks.named('jar', Jar).configure {
+    archiveFileName = "${mod_name}-${pixelmon_version}_v${mod_version}.jar"
     from('LICENSE.txt', 'TEMPLATE_LICENSE.txt')
 }
 

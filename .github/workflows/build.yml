@@ -13,8 +13,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
-      mod_version: ${{ steps.project.outputs.mod_version }}
-      pixelmon_version: ${{ steps.project.outputs.pixelmon_version }}
+      mod_name: ${{ steps.project.outputs.mod_name }}
       jar_file: ${{ steps.project.outputs.jar_file }}
     steps:
       - name: Checkout repository
@@ -37,7 +36,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mod_id=$(sed -n 's/^mod_id=//p' gradle.properties)
+          mod_name=$(sed -n 's/^mod_name=//p' gradle.properties)
           mod_version=$(sed -n 's/^mod_version=//p' gradle.properties)
           pixelmon_version=$(sed -n 's/^pixelmon_version=//p' gradle.properties)
           expected_tag="${pixelmon_version}_v${mod_version}"
@@ -48,9 +47,8 @@ jobs:
             fi
             test -f ".github/release-notes/$expected_tag.md"
           fi
-          echo "mod_version=$mod_version" >> "$GITHUB_OUTPUT"
-          echo "pixelmon_version=$pixelmon_version" >> "$GITHUB_OUTPUT"
-          echo "jar_file=${mod_id}-${mod_version}.jar" >> "$GITHUB_OUTPUT"
+          echo "mod_name=$mod_name" >> "$GITHUB_OUTPUT"
+          echo "jar_file=${mod_name}-${expected_tag}.jar" >> "$GITHUB_OUTPUT"
 
       - name: Download Pixelmon 9.4.3
         env:
@@ -92,17 +90,16 @@ jobs:
           name: release-${{ github.ref_name }}
           path: dist
 
-      - name: Publish pre-release
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-          MOD_VERSION: ${{ needs.build.outputs.mod_version }}
-          PIXELMON_VERSION: ${{ needs.build.outputs.pixelmon_version }}
+          MOD_NAME: ${{ needs.build.outputs.mod_name }}
           JAR_FILE: ${{ needs.build.outputs.jar_file }}
         run: |
           gh release create "$RELEASE_TAG" "dist/$JAR_FILE" \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
-            --title "GuikiPatchesPixelmon $MOD_VERSION (Pixelmon $PIXELMON_VERSION)" \
+            --title "$MOD_NAME $RELEASE_TAG" \
             --notes-file ".github/release-notes/$RELEASE_TAG.md" \
-            --prerelease
+            --latest

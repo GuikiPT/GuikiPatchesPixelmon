@@ -1,95 +1,60 @@
 # GuikiPatchesPixelmon
 
-A sidemod with temporary server-side fixes for Pixelmon, starting with the raid evolution bug.
+A small NeoForge sidemod that patches Pixelmon bugs until they're fixed upstream. It only runs on the server, so players don't need it installed, and it also works in singleplayer.
 
-## Supported versions
+This branch is for Pixelmon 9.4.3 only. It uses Minecraft 1.21.1, NeoForge 21.1.248 and Java 21, and won't load with other Pixelmon versions.
 
-| Component | Version |
-| --- | --- |
-| Minecraft | 1.21.1 |
-| NeoForge | 21.1.248 development baseline |
-| Pixelmon | 9.4.3 |
-| Java | 21 |
+## Fixes
 
-The mod currently requires Pixelmon 9.4.3. Other Pixelmon versions have not been tested.
+### Raids and evolving Pokémon
 
-## Raid evolution fix
+Starting a Dynamax or Tera raid while one of your Pokémon is evolving crashes the server: Pixelmon refuses the battle, then tries to use it anyway. There's a second problem too. The raid screen can close the "learn a new move" screen that shows up after the evolution, which leaves your camera stuck, and left-clicking after that kicks you with `Attempting to attack an invalid entity`.
 
-Starting a Dynamax or Tera raid with an evolving Pokémon can leave Pixelmon without a battle controller and cause a crash.
+The mod blocks this at three points:
 
-The sidemod checks three places:
+- Right-clicking a den while a party Pokémon is evolving doesn't open the raid screen.
+- Pressing Start does nothing until the evolution is done.
+- Right before the battle, the raid is checked again and cancelled instead of crashing.
 
-- `DenEvent.Interact` blocks opening the raid screen while a party Pokémon is evolving.
-- `RaidData.start()` checks the participants before the countdown begins.
-- `RaidData.startRaid()` checks again before the battle starts, as a fallback.
+The player gets a red chat message, at most once a second. Each blocked attempt is also logged as a warning tagged `[RaidEvolutionBug]`, with the player, the den's location and the evolving Pokémon. Most of these will just be bad timing, not someone abusing the bug.
 
-Blocked attempts are logged with the `[GuikiPatchesPixelmon] [RaidEvolutionBug]` prefix, including the player's name and UUID, the evolving Pokémon, and the raid's location and details. Logs are limited to once every 20 ticks per player and check. A blocked attempt does not necessarily mean the player was trying to cause the bug.
+**Known issue:** if a Pokémon starts evolving while the raid screen is already open, the camera can still get stuck. Fixing that properly needs a change in Pixelmon's client code.
 
-### Known limitation
+## Installing
 
-The camera problem is not fully fixed. If evolution starts after the raid screen is already open, the raid's screen updates can interrupt the move learning screen before it restores the player's view. The camera can remain attached to a removed entity, and left-clicking to punch the air can disconnect the player with `Attempting to attack an invalid entity`.
+Grab the jar from [Releases](https://github.com/GuikiPT/GuikiPatchesPixelmon/releases) and drop it in the `mods` folder next to Pixelmon 9.4.3. Pixelmon isn't included.
 
-The earlier checks avoid that situation when evolution is already in progress, but the final `startRaid()` fallback does not repair the camera. This is still a temporary workaround.
+## Building
 
-## Installation
-
-1. Install Minecraft 1.21.1, NeoForge, and Pixelmon 9.4.3 in your server or singleplayer instance.
-2. Download the sidemod's JAR from [Releases](https://github.com/GuikiPT/GuikiPatchesPixelmon/releases).
-3. Put it in that instance's `mods` folder and restart it.
-
-Pixelmon must be installed separately. Its JAR and decompiled code are not included in this repository or the sidemod's JAR.
-
-## Building and debugging
-
-Install JDK 21, clone the repository, and place the [official Pixelmon 9.4.3 JAR](https://modrinth.com/mod/pixelmon/version/9.4.3) at:
+You need JDK 21. Pixelmon isn't in the repo, so download the [9.4.3 jar](https://modrinth.com/mod/pixelmon/version/9.4.3) and put it here:
 
 ```text
 libs/Pixelmon-1.21.1-9.4.3-universal.jar
 ```
 
-Build with:
+Then:
 
 ```bash
 ./gradlew build
 ```
 
-The compiled mod is written to `build/libs/guikipatchespixelmon-1.0.0.jar`.
+The jar ends up at `build/libs/GuikiPatchesPixelmon-9.4.3_v1.0.0.jar`. Use `./gradlew runClient` to start a dev client (`gradlew.bat` on Windows). In VS Code, the **Minecraft Client** launch config starts the game and attaches the debugger on port 5005.
 
-For VS Code, install the Java extensions, let the Gradle project import finish, then choose **Minecraft Client** in **Run and Debug** and press **F5**. The launch task starts the development client and attaches the debugger on port 5005.
-
-To launch without the debugger:
-
-```bash
-./gradlew runClient
-```
-
-On Windows, use `.\gradlew.bat` instead of `./gradlew`.
-
-### Inspecting Pixelmon locally
-
-```bash
-./gradlew decompilePixelmon
-```
-
-This writes the decompiled sources to `decompiled/pixelmon-9.4.3/` for local inspection. Both `libs/*.jar` and `decompiled/` are ignored by Git.
+To read Pixelmon's code, run `./gradlew decompilePixelmon`. It writes the sources to `decompiled/pixelmon-9.4.3/`. Neither `libs/*.jar` nor `decompiled/` is committed.
 
 ## Releases
 
-Normal branch pushes and pull requests run the build checks. Releases are only published when a tag matching `<pixelmon-version>_v<mod-version>` is pushed, for example:
+Pushes and pull requests only run the build. To publish a release and mark it as latest, push a tag made of the Pixelmon version and the mod version:
 
 ```bash
 git tag 9.4.3_v1.0.0
 git push origin 9.4.3_v1.0.0
 ```
 
-Create the tag on the committed version you want to release. The workflow checks that the tag matches `pixelmon_version` and `mod_version` in `gradle.properties`, downloads and verifies Pixelmon, then builds the sidemod. After a successful build, it publishes a pre-release with the mod JAR attached. Release notes are kept in `.github/release-notes/<tag>.md`.
+The tag has to match `pixelmon_version` and `mod_version` in `gradle.properties`. Release notes go in `.github/release-notes/<tag>.md`.
 
-## Licensing
+## License
 
-The sidemod's original code is licensed under [MIT](LICENSE.txt), copyright GuikiPT.
+MIT, see [LICENSE.txt](LICENSE.txt). The files from the NeoForge MDK template keep their own MIT licence ([TEMPLATE_LICENSE.txt](TEMPLATE_LICENSE.txt)). Pixelmon and Minecraft are under their own licences, and the dev environment uses Mojang's mappings ([notice](https://github.com/NeoForged/NeoForm/blob/main/Mojang.md)).
 
-The NeoForge MDK template files retain their original MIT licence in [TEMPLATE_LICENSE.txt](TEMPLATE_LICENSE.txt). That licence applies to the template files, not automatically to the sidemod's original code.
-
-Pixelmon, Minecraft, and their mappings remain subject to their own licences. See the [Mojang mapping notice](https://github.com/NeoForged/NeoForm/blob/main/Mojang.md) for the mappings used by the development environment.
-
-This is an unofficial sidemod and is not affiliated with Pixelmon or NeoForged.
+This is an unofficial project, not affiliated with Pixelmon or NeoForged.
