@@ -2,7 +2,7 @@
 
 A small NeoForge sidemod that patches Pixelmon bugs until they're fixed upstream. Install it on the server for the server fixes and on each player's game for the client fixes. Either side works without the other, and it also works in singleplayer.
 
-This branch is for Pixelmon 9.4.3 only. It uses Minecraft 1.21.1, NeoForge 21.1.248 and Java 21, and won't load with other Pixelmon versions.
+This branch is for Pixelmon 9.4.4 only. It uses Minecraft 1.21.1, NeoForge 21.1.248 and Java 21, and won't load with other Pixelmon versions.
 
 ## Fixes
 
@@ -15,6 +15,8 @@ The mod blocks this at three points:
 - Right-clicking a den while a party Pokémon is evolving doesn't open the raid screen.
 - Pressing Start does nothing until the evolution is done.
 - Right before the battle, the raid is checked again and cancelled instead of crashing.
+
+Pixelmon 9.4.4 added its own check when a player joins a raid, but it doesn't check again when the raid starts, so a Pokémon that starts evolving after joining can still trigger the crash. The last two checks above cover that.
 
 The player gets a red chat message, at most once a second. Each blocked attempt is also logged as a warning tagged `[RaidEvolutionBug]`, with the player, the den's location and the evolving Pokémon. Most of these will just be bad timing, not someone abusing the bug.
 
@@ -34,14 +36,14 @@ The player whose game would crash is the one who needs the mod: the opponent of 
 
 ## Installing
 
-Grab the jar from [Releases](https://github.com/GuikiPT/GuikiPatchesPixelmon/releases) and drop it in the `mods` folder next to Pixelmon 9.4.3, on the server, on players' games, or both. Pixelmon isn't included.
+Grab the jar from [Releases](https://github.com/GuikiPT/GuikiPatchesPixelmon/releases) and drop it in the `mods` folder next to Pixelmon 9.4.4, on the server, on players' games, or both. Pixelmon isn't included.
 
 ## Building
 
-You need JDK 21. Pixelmon isn't in the repo, so download the [9.4.3 jar](https://modrinth.com/mod/pixelmon/version/9.4.3) and put it here:
+You need JDK 21. Pixelmon isn't in the repo, so download the [9.4.4 jar](https://modrinth.com/mod/pixelmon/version/9.4.4) and put it here:
 
 ```text
-libs/Pixelmon-1.21.1-9.4.3-universal.jar
+libs/Pixelmon-1.21.1-9.4.4-universal.jar
 ```
 
 Then:
@@ -50,17 +52,17 @@ Then:
 ./gradlew build
 ```
 
-The jar ends up at `build/libs/GuikiPatchesPixelmon-9.4.3_v1.1.0.jar`. Use `./gradlew runClient` to start a dev client (`gradlew.bat` on Windows). In VS Code, the **Minecraft Client** launch config starts the game and attaches the debugger on port 5005.
+The jar ends up at `build/libs/GuikiPatchesPixelmon-9.4.4_v1.1.0.jar`. Use `./gradlew runClient` to start a dev client (`gradlew.bat` on Windows). In VS Code, the **Minecraft Client** launch config starts the game and attaches the debugger on port 5005.
 
-To read Pixelmon's code, run `./gradlew decompilePixelmon`. It writes the sources to `decompiled/pixelmon-9.4.3/`. Neither `libs/*.jar` nor `decompiled/` is committed.
+To read Pixelmon's code, run `./gradlew decompilePixelmon`. It writes the sources to `decompiled/pixelmon-9.4.4/`. Neither `libs/*.jar` nor `decompiled/` is committed.
 
 ## Releases
 
 Pushes and pull requests only run the build. To publish a release and mark it as latest, push a tag made of the Pixelmon version and the mod version:
 
 ```bash
-git tag 9.4.3_v1.1.0
-git push origin 9.4.3_v1.1.0
+git tag 9.4.4_v1.1.0
+git push origin 9.4.4_v1.1.0
 ```
 
 The tag has to match `pixelmon_version` and `mod_version` in `gradle.properties`. Release notes go in `.github/release-notes/<tag>.md`.
