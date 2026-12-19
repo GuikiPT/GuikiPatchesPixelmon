@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "pt.guikipt.guikipatchespixelmon.fixes.impostertransform.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PixelmonClientDataMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
