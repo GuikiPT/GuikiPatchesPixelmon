@@ -1,6 +1,6 @@
 # GuikiPatchesPixelmon
 
-A small NeoForge sidemod that patches Pixelmon bugs until they're fixed upstream. It only runs on the server, so players don't need it installed, and it also works in singleplayer.
+A small NeoForge sidemod that patches Pixelmon bugs until they're fixed upstream. Install it on the server for the server fixes and on each player's game for the client fixes. Either side works without the other, and it also works in singleplayer.
 
 This branch is for Pixelmon 9.4.3 only. It uses Minecraft 1.21.1, NeoForge 21.1.248 and Java 21, and won't load with other Pixelmon versions.
 
@@ -20,9 +20,21 @@ The player gets a red chat message, at most once a second. Each blocked attempt 
 
 **Known issue:** if a Pokémon starts evolving while the raid screen is already open, the camera can still get stuck. Fixing that properly needs a change in Pixelmon's client code.
 
+### Imposter Ditto crashes the opponent's game (client)
+
+When a battle starts with a Ditto that has Imposter as the lead, it transforms straight away, and the other player's game crashes on the battle screen:
+
+```text
+NullPointerException: Cannot invoke "Stats.getGenderProperties(Gender)" because the return value of "PixelmonClientData.getBaseStats()" is null
+```
+
+The opponent's client is sent a species and form name that don't go together, and the HP bar code doesn't expect that. With the mod installed on the player's game, the battle screen falls back to the species' default form instead of crashing. Each unknown species and form pair is logged once as a warning tagged `[ImposterTransformCrash]`, which shows which form Pixelmon sent.
+
+The player whose game would crash is the one who needs the mod: the opponent of the Ditto. A server can't fix this one on its own.
+
 ## Installing
 
-Grab the jar from [Releases](https://github.com/GuikiPT/GuikiPatchesPixelmon/releases) and drop it in the `mods` folder next to Pixelmon 9.4.3. Pixelmon isn't included.
+Grab the jar from [Releases](https://github.com/GuikiPT/GuikiPatchesPixelmon/releases) and drop it in the `mods` folder next to Pixelmon 9.4.3, on the server, on players' games, or both. Pixelmon isn't included.
 
 ## Building
 
@@ -38,7 +50,7 @@ Then:
 ./gradlew build
 ```
 
-The jar ends up at `build/libs/GuikiPatchesPixelmon-9.4.3_v1.0.0.jar`. Use `./gradlew runClient` to start a dev client (`gradlew.bat` on Windows). In VS Code, the **Minecraft Client** launch config starts the game and attaches the debugger on port 5005.
+The jar ends up at `build/libs/GuikiPatchesPixelmon-9.4.3_v1.1.0.jar`. Use `./gradlew runClient` to start a dev client (`gradlew.bat` on Windows). In VS Code, the **Minecraft Client** launch config starts the game and attaches the debugger on port 5005.
 
 To read Pixelmon's code, run `./gradlew decompilePixelmon`. It writes the sources to `decompiled/pixelmon-9.4.3/`. Neither `libs/*.jar` nor `decompiled/` is committed.
 
@@ -47,8 +59,8 @@ To read Pixelmon's code, run `./gradlew decompilePixelmon`. It writes the source
 Pushes and pull requests only run the build. To publish a release and mark it as latest, push a tag made of the Pixelmon version and the mod version:
 
 ```bash
-git tag 9.4.3_v1.0.0
-git push origin 9.4.3_v1.0.0
+git tag 9.4.3_v1.1.0
+git push origin 9.4.3_v1.1.0
 ```
 
 The tag has to match `pixelmon_version` and `mod_version` in `gradle.properties`. Release notes go in `.github/release-notes/<tag>.md`.
